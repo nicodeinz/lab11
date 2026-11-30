@@ -7,8 +7,11 @@ import java.awt.GridLayout;
 import java.awt.LayoutManager;
 import java.awt.Toolkit;
 import java.io.Serial;
+import java.lang.reflect.Array;
+import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
@@ -29,7 +32,8 @@ import javax.swing.JTextArea;
  * <br>
  * 4) List all the words in alphabetical order
  * <br>
- * 5) Write the count for each word, e.g. "word word pippo" should output "pippo -> 1 word -> 2"
+ * 5) Write the count for each word, e.g. "word word pippo" should output "pippo
+ * -> 1 word -> 2"
  *
  */
 public final class LambdaFilter extends JFrame {
@@ -41,7 +45,25 @@ public final class LambdaFilter extends JFrame {
         /**
          * Commands.
          */
-        IDENTITY("No modifications", Function.identity());
+        IDENTITY("No modifications", Function.identity()),
+
+        LOWERCASE("convert to lower case", String::toLowerCase),
+
+        NCHAR("give length of the string", s -> String.valueOf(s.length())),
+
+        NSTRING("five number of string", s -> String.valueOf(s.lines().count())),
+
+        ALPHAORDER("order letter in alphabetical order", s -> Arrays.stream(s.split("\\s+"))
+                .filter(w -> !w.isBlank())
+                .sorted()
+                .collect(Collectors.joining("\n"))),
+
+        COUNTCHARWORLD("count letter per world", s -> Arrays.stream(s.split("\\s+"))
+                .filter(w -> !w.isBlank())
+                .collect(Collectors.groupingBy(w -> w, Collectors.counting()))
+                .entrySet().stream()
+                .map(e -> e.getKey() + "->" + e.getValue())
+                .collect(Collectors.joining(" ")));
 
         private final String commandName;
         private final Function<String, String> fun;
@@ -59,6 +81,7 @@ public final class LambdaFilter extends JFrame {
         String translate(final String s) {
             return fun.apply(s);
         }
+
     }
 
     private LambdaFilter() {
@@ -79,12 +102,9 @@ public final class LambdaFilter extends JFrame {
         centralPanel.add(right);
         panel1.add(centralPanel, BorderLayout.CENTER);
         final JButton apply = new JButton("Apply");
-        apply.addActionListener(ev ->
-            right.setText(
+        apply.addActionListener(ev -> right.setText(
                 ((Command) Objects.requireNonNull(combo.getSelectedItem()))
-                    .translate(left.getText())
-            )
-        );
+                        .translate(left.getText())));
         panel1.add(apply, BorderLayout.SOUTH);
         setContentPane(panel1);
         final Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
