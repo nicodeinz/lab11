@@ -7,7 +7,7 @@ import java.awt.GridLayout;
 import java.awt.LayoutManager;
 import java.awt.Toolkit;
 import java.io.Serial;
-import java.lang.reflect.Array;
+
 import java.util.Arrays;
 import java.util.Objects;
 import java.util.function.Function;
